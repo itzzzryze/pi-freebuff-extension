@@ -1141,6 +1141,13 @@ var levels = ["minimal", "low", "medium", "high", "xhigh", "max"];
 function clean(value) {
   return value.replace(/[\p{Cc}\p{Cf}]/gu, " ").trim();
 }
+// Pi prints a model's id in the footer status line, the model picker and `Model:` messages,
+// so derive a readable id from the display name instead of exposing Freebuff's opaque key.
+// The opaque key stays on the row and is what the Freebuff API expects back.
+function modelId(name, key) {
+  const slug = name.toLowerCase().replace(/[^a-z0-9.]+/g, "-").replace(/^[.-]+|[.-]+$/g, "");
+  return slug || key;
+}
 function parseRow(row) {
   if (!record(row) || row.access !== "open" || typeof row.key !== "string" || !row.key || clean(row.key) !== row.key || typeof row.handle !== "string" || !row.handle.startsWith("fbm1.") || typeof row.displayName !== "string" || row.dataUse !== "service" && row.dataUse !== "training" || typeof row.opensAt === "number" && row.opensAt > Date.now() || Array.isArray(row.badges) && row.badges.some((badge) => record(badge) && badge.kind === "stalled"))
     return;
@@ -1150,6 +1157,7 @@ function parseRow(row) {
   const reasoning = levels.some((level) => efforts.includes(level));
   const contextWindow = typeof row.contextWindow === "number" && row.contextWindow > 0 ? row.contextWindow : 128e3;
   const training = row.dataUse === "training";
+  const name = clean(row.displayName);
   const warning = typeof row.warning === "string" ? clean(row.warning) : "";
   const notice = [
     "Freebuff receives Pi\u2019s prompt, history and tool results.",
@@ -1157,6 +1165,7 @@ function parseRow(row) {
     warning
   ].filter(Boolean).join(" ");
   return {
+    key: row.key,
     handle: row.handle,
     section: record(row.placement) && typeof row.placement.section === "string" ? row.placement.section : void 0,
     notice,
@@ -1164,9 +1173,9 @@ function parseRow(row) {
       provider: "freebuff",
       api: "openai-completions",
       baseUrl: BASE_URL,
-      id: row.key,
-      name: clean(row.displayName),
-      label: clean(row.displayName) + (training ? " \xB7 training" : ""),
+      id: modelId(name, row.key),
+      name,
+      label: training ? `${name} \xB7 training` : name,
       input: row.multimodal === true ? ["text", "image"] : ["text"],
       reasoning,
       ...reasoning && { thinkingLevelMap },
@@ -1191,7 +1200,15 @@ async function fetchCatalog(client, signal) {
   if (data.protocol !== 1 || !Array.isArray(data.rows)) throw new Error("Unsupported Freebuff catalog.");
   const rows = data.rows.map(parseRow).filter((row) => row !== void 0);
   if (!rows.length) throw new Error("No unlocked Freebuff models are available for this account.");
-  for (const row of rows) row.model.rank = row.model.id === data.recommendedKey ? 0 : 1;
+  // Two display names can slug to the same id; keep ids unique so Pi can tell the models apart.
+  const ids = /* @__PURE__ */ new Set();
+  for (const row of rows) {
+    let id = row.model.id;
+    for (let n = 2; ids.has(id); n++) id = `${row.model.id}-${n}`;
+    row.model.id = id;
+    ids.add(id);
+  }
+  for (const row of rows) row.model.rank = row.key === data.recommendedKey ? 0 : 1;
   return {
     rows,
     fetchId: typeof data.fetchId === "string" ? data.fetchId : void 0,
@@ -2399,7 +2416,7 @@ var Sessions = class {
   }
   async lookup(key, signal) {
     const catalog = this.catalog && this.catalog.refreshAt > Date.now() ? this.catalog : await this.refresh(signal);
-    const row = catalog.rows.find((entry) => entry.model.id === key);
+    const row = catalog.rows.find((entry) => entry.model.id === key || entry.key === key);
     if (!row) throw new Error("Freebuff model unavailable. Choose another model with /model.");
     return { catalog, row };
   }
@@ -2448,7 +2465,7 @@ var Sessions = class {
         signal
       });
       const state = await json(response);
-      if (state.status !== "active" || state.instanceId !== active.id || state.model !== void 0 && state.model !== active.key || typeof state.remainingMs === "number" && state.remainingMs <= 0) {
+      if (state.status !== "active" || state.instanceId !== active.id || state.model !== void 0 && state.model !== active.modelKey || typeof state.remainingMs === "number" && state.remainingMs <= 0) {
         this.forget(active);
       } else {
         active.needsCheck = false;
@@ -2489,7 +2506,7 @@ var Sessions = class {
         if (state.status !== "none" && state.status !== "ended" && state.status !== "active")
           throw sessionError(state);
         const message = [
-          quote(state, key, row.section),
+          quote(state, row.key, row.section),
           "Starting a session can use daily or wallet hours at the current rate.",
           "Pi shares terminal size and capability flags with Freebuff.",
           row.notice
@@ -2511,11 +2528,12 @@ var Sessions = class {
             }
           })
         );
-        if (admitted.status !== "active" || admitted.model !== key || admitted.instanceId !== id || typeof admitted.remainingMs !== "number" || admitted.remainingMs <= 0)
+        if (admitted.status !== "active" || admitted.model !== row.key || admitted.instanceId !== id || typeof admitted.remainingMs !== "number" || admitted.remainingMs <= 0)
           throw sessionError(admitted);
         const active = {
           id,
           key,
+          modelKey: row.key,
           notice: row.notice,
           expires: Date.now() + admitted.remainingMs,
           timer: setInterval(() => {
@@ -2701,9 +2719,11 @@ function createFreebuffProvider(confirm) {
       const credential = context.credential;
       if (!context.allowNetwork) {
         const next = credential?.type === "oauth" ? credential : void 0;
-        const restored = context.stored?.models.filter(
-          (model) => isModelType(model, "chat") && model.provider === "freebuff" && model.api === "openai-completions"
-        );
+        // Stored models can predate readable ids: Pi shows the id in the footer and picker,
+        // so re-derive it from the display name instead of restoring the opaque key.
+        const restored = context.stored?.models
+          .filter((model) => isModelType(model, "chat") && model.provider === "freebuff" && model.api === "openai-completions")
+          .map((model) => (typeof model.name === "string" && model.name.trim() ? { ...model, id: modelId(clean(model.name), model.id) } : model));
         await context.publish({
           update: () => {
             if (sessions?.client.token === next?.access && sessions?.client.keyId === next?.keyId) return;

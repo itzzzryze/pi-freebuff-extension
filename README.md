@@ -132,7 +132,10 @@ Then pick a model:
 ```
 
 Choose a `freebuff` model. The catalog is fetched during login and cached, so the list is available
-on the next start even offline.
+on the next start even offline. Model names are readable in Pi: each model gets an id derived from
+its catalog name (for example `deepseek-v4.1-flash-fast`), so the footer, `/model` list and
+`Model:` messages show a name instead of Freebuff's opaque `m-…` key. The opaque key is still what
+the API sees, and models selected before this scheme existed keep working.
 
 > **Free hours:** Freebuff meters free usage in hours per period. `/freebuff usage` reports what is
 > left. If you see `free_mode_cli_required` or an hours refusal, the account is out of free hours —
@@ -209,7 +212,8 @@ freebuff.js
 ```
 
 **Startup.** `refreshModels` restores the persisted catalog without network access, so `/model` is
-populated before the first request.
+populated before the first request. Restored models get their id re-derived from the display name,
+so a catalog cached by an older release also shows readable model ids.
 
 **Login.** `POST /api/auth/cli/code` returns `{ loginUrl, fingerprintHash, expiresAt }`. Pi shows the
 link and polls `/api/auth/cli/status` until a user object with `authToken` comes back, then registers
@@ -224,6 +228,11 @@ provider.
 **Sessions.** A session is created on first use and released on `model_select` (when leaving
 `freebuff`), `agent_end`, and `session_shutdown`. Freebuff counts a live session against your hours,
 so leaving Pi sitting in a session burns time — use `/freebuff end` if you are stepping away.
+
+**Model ids.** Each catalog row carries two identifiers: the opaque Freebuff key (sent to the API)
+and a readable Pi model id slugged from the display name. Pi prints the model id in the footer, the
+`/model` picker and `Model:` messages, which is why the readable id is the one it sees. Uniqueness is
+enforced per refresh: if two display names slug to the same id, the later one gets a numeric suffix.
 
 **Tools.** The server checks that the request advertises the official tool names. Pi's own tools have
 different names, so the extension registers the official set alongside them and answers each locally

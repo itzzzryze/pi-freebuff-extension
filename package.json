@@ -1,6 +1,6 @@
 {
   "name": "pi-freebuff",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Freebuff provider for Pi — device login, live model catalog, and session handling for freebuff.com inside the Pi coding agent.",
   "keywords": [
     "pi-package",

@@ -6,6 +6,24 @@ the heading is matched against `version` in `package.json`.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.1] - 2026-12-13
+
+### Fixed
+
+- Freebuff models no longer show up as opaque ids (`m-096e75164d`) in the footer status line, the
+  `/model` picker and `Model:` messages. Each model now gets an id slugged from its catalog display
+  name (`deepseek-v4.1-flash-fast`, `solar-mini-4.5`, …), while the opaque key stays internal and is
+  still what the Freebuff API receives.
+- Model ids stay unique when two catalog names slug the same way: the later row gets a numeric
+  suffix.
+- Models cached by older releases are re-slugged on restore, and models selected before this change
+  still resolve, so existing sessions and `freebuff/m-…` ids keep working.
+
+### Changed
+
+- The recommended model check compares the catalog key rather than the Pi model id, and session
+  admission validates the key Freebuff echoes back, so readable ids cannot break session ownership.
+
 ## [0.6.0] - 2026-12-13
 
 ### Added
