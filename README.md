@@ -1,21 +1,31 @@
-# pi-freebuff
+<h1 align="center">Freebuff for Pi</h1>
 
-[![npm](https://img.shields.io/npm/v/pi-freebuff?style=flat-square&logo=npm)](https://www.npmjs.com/package/pi-freebuff)
-[![CI](https://img.shields.io/github/actions/workflow/status/itzzzryze/pi-freebuff-extension/ci.yml?style=flat-square&label=ci)](https://github.com/itzzzryze/pi-freebuff-extension/actions/workflows/ci.yml)
-[![license](https://img.shields.io/npm/l/pi-freebuff?style=flat-square)](./LICENSE)
-[![pi-package](https://img.shields.io/badge/pi-package-5865F2?style=flat-square)](https://pi.dev/packages)
+<p align="center">
+  Use your <a href="https://freebuff.com">Freebuff</a> account, switch models, and track your hours directly in <a href="https://pi.dev">Pi</a>.
+</p>
 
-A [Pi](https://pi.dev) package that adds **Freebuff** ([freebuff.com](https://freebuff.com)) as a first-class
-provider: device-link login, live model catalog, session management, usage reporting, and a local
-implementation of the free-mode tool set.
+<p align="center">
+  <a href="https://github.com/itzzzryze/pi-freebuff-extension/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/itzzzryze/pi-freebuff-extension?style=for-the-badge&amp;label=stars&amp;labelColor=1e1e2e&amp;color=cba6f7" /></a>
+  <a href="https://github.com/itzzzryze/pi-freebuff-extension/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/itzzzryze/pi-freebuff-extension?style=for-the-badge&amp;label=release&amp;labelColor=1e1e2e&amp;color=89b4fa" /></a>
+  <a href="https://github.com/itzzzryze/pi-freebuff-extension/forks"><img alt="GitHub forks" src="https://img.shields.io/github/forks/itzzzryze/pi-freebuff-extension?style=for-the-badge&amp;label=forks&amp;labelColor=1e1e2e&amp;color=a6e3a1" /></a>
+  <a href="./LICENSE"><img alt="Apache 2.0 license" src="https://img.shields.io/github/license/itzzzryze/pi-freebuff-extension?style=for-the-badge&amp;label=license&amp;labelColor=1e1e2e&amp;color=f5c2e7" /></a>
+</p>
 
-```
+![Freebuff quick start: install pi-freebuff, launch Pi, run /login freebuff, then /model.](https://raw.githubusercontent.com/itzzzryze/pi-freebuff-extension/main/docs/images/quickstart.png)
+
+## Quick start
+
+With [Pi and Node.js installed](#requirements), install [pi-freebuff](https://www.npmjs.com/package/pi-freebuff) and start Pi:
+
+```bash
 pi install npm:pi-freebuff
+pi
 ```
 
----
+In Pi, run `/login freebuff` and approve the link in your browser. Then run `/model` and select a `freebuff` model. Use `/freebuff usage` to see how many hours you have left.
 
-## Contents
+<details>
+<summary>Contents</summary>
 
 - [What you get](#what-you-get)
 - [Requirements](#requirements)
@@ -30,7 +40,7 @@ pi install npm:pi-freebuff
 - [Uninstall](#uninstall)
 - [License and credits](#license-and-credits)
 
----
+</details>
 
 ## What you get
 
@@ -84,7 +94,7 @@ pi -e npm:pi-freebuff
 ### Manual
 
 ```bash
-git clone https://github.com/itzzzryze/pi-freebuff-extension.git
+git clone https://github.com/itzzzryze/pi-freebuff-extension.git pi-freebuff
 pi install ./pi-freebuff
 ```
 
@@ -156,6 +166,10 @@ pi
 
 Running out of hours mid-task: the turn fails with the upstream message. `/freebuff details` shows
 the raw body, which is what upstream actually said rather than a paraphrase.
+
+![Buffy sleeps beside the campfire after ending a Freebuff session.](https://raw.githubusercontent.com/itzzzryze/pi-freebuff-extension/main/docs/images/session-end.png)
+
+**Taking a break?** A live session counts against your hours. Run `/freebuff end` while Pi is idle to release the session without logging out.
 
 ### Headless and scripted use
 
@@ -254,8 +268,10 @@ failure is at login or on the first prompt.
 
 ## Development
 
+[![CI](https://img.shields.io/github/actions/workflow/status/itzzzryze/pi-freebuff-extension/ci.yml?style=flat-square&label=ci)](https://github.com/itzzzryze/pi-freebuff-extension/actions/workflows/ci.yml)
+
 ```bash
-git clone https://github.com/itzzzryze/pi-freebuff-extension.git
+git clone https://github.com/itzzzryze/pi-freebuff-extension.git pi-freebuff
 cd pi-freebuff
 npm install          # pulls the peer packages the extension imports
 npm test             # manifest + load + registration checks
