@@ -1,7 +1,7 @@
 # pi-freebuff
 
 [![npm](https://img.shields.io/npm/v/pi-freebuff?style=flat-square&logo=npm)](https://www.npmjs.com/package/pi-freebuff)
-[![CI](https://img.shields.io/github/actions/workflow/status/itzzzryze/pi-freebuff/ci.yml?style=flat-square&label=ci)](https://github.com/itzzzryze/pi-freebuff/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/itzzzryze/pi-freebuff-extension/ci.yml?style=flat-square&label=ci)](https://github.com/itzzzryze/pi-freebuff-extension/actions/workflows/ci.yml)
 [![license](https://img.shields.io/npm/l/pi-freebuff?style=flat-square)](./LICENSE)
 [![pi-package](https://img.shields.io/badge/pi-package-5865F2?style=flat-square)](https://pi.dev/packages)
 
@@ -70,7 +70,7 @@ pi install npm:pi-freebuff@0.6.0
 ### git
 
 ```bash
-pi install git:github.com/itzzzryze/pi-freebuff
+pi install git:github.com/itzzzryze/pi-freebuff-extension
 ```
 
 `pi update --extensions` reconciles a git install against the configured ref.
@@ -84,7 +84,7 @@ pi -e npm:pi-freebuff
 ### Manual
 
 ```bash
-git clone https://github.com/itzzzryze/pi-freebuff.git
+git clone https://github.com/itzzzryze/pi-freebuff-extension.git
 pi install ./pi-freebuff
 ```
 
@@ -255,7 +255,7 @@ failure is at login or on the first prompt.
 ## Development
 
 ```bash
-git clone https://github.com/itzzzryze/pi-freebuff.git
+git clone https://github.com/itzzzryze/pi-freebuff-extension.git
 cd pi-freebuff
 npm install          # pulls the peer packages the extension imports
 npm test             # manifest + load + registration checks

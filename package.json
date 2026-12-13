@@ -17,12 +17,12 @@
   "author": "itzzzryze",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/itzzzryze/pi-freebuff.git"
+    "url": "git+https://github.com/itzzzryze/pi-freebuff-extension.git"
   },
   "bugs": {
-    "url": "https://github.com/itzzzryze/pi-freebuff/issues"
+    "url": "https://github.com/itzzzryze/pi-freebuff-extension/issues"
   },
-  "homepage": "https://github.com/itzzzryze/pi-freebuff#readme",
+  "homepage": "https://github.com/itzzzryze/pi-freebuff-extension#readme",
   "engines": {
     "node": ">=22.19.0"
   },
